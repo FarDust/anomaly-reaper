@@ -9,7 +9,7 @@ The project ran on Python 3.10 with libraries from early 2025. Projects should r
 ## Decision
 
 - Pin Python 3.13; allow 3.12.
-- Raise every dependency to its current release.
+- Raise every dependency to its current release, except `mcp`, which stays below 2: `fastapi-mcp` 0.4.0, the newest, fails with version 2.
 - Name `psycopg2` in PostgreSQL URLs that name no driver (`src/anomaly_reaper/config.py`). SQLAlchemy 2.1 reads `postgresql://` as psycopg 3, which is not installed, and `docker-compose.yml` uses that form.
 - Remove the `vertexai` package. `google-cloud-aiplatform` provides the module.
 - The Docker image installs from `uv.lock`.
