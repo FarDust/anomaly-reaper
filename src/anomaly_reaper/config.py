@@ -202,6 +202,29 @@ class Settings(BaseSettings):
         False, description="Use GCS for image storage instead of local files"
     )
 
+    @field_validator("db_url")
+    def use_psycopg2_driver(cls, v: str) -> str:
+        """
+        Name the psycopg2 driver in PostgreSQL URLs that name no driver.
+
+        SQLAlchemy 2.1 reads ``postgresql://`` as psycopg 3, and this project
+        installs psycopg2.
+
+        Parameters
+        ----------
+        v : str
+            The database URL to complete
+
+        Returns
+        -------
+        str
+            The database URL, with its driver when it is a PostgreSQL URL
+        """
+        prefix = "postgresql://"
+        if v.startswith(prefix):
+            return f"postgresql+psycopg2://{v.removeprefix(prefix)}"
+        return v
+
     @field_validator("log_level")
     def validate_log_level(cls, v: str) -> str:
         """

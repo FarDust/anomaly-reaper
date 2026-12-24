@@ -1,37 +1,26 @@
-FROM python:3.10-slim
+FROM python:3.13-slim
+
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /usr/local/bin/uv
 
 # Set environment variables
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PIP_NO_CACHE_DIR=off \
-    PIP_DISABLE_PIP_VERSION_CHECK=on \
-    UV_HTTP_TIMEOUT=120
+    UV_HTTP_TIMEOUT=120 \
+    UV_NO_CACHE=1 \
+    UV_PYTHON_DOWNLOADS=never
 
 # Set working directory
 WORKDIR /app
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    curl \
-    libpq-dev \
-    && rm -rf /var/lib/apt/lists/*
+# Install the locked dependencies first, so source changes reuse this layer
+COPY pyproject.toml uv.lock README.md ./
+RUN uv sync --locked --no-dev --no-install-project
 
-# Install uv for package management (faster than pip)
-RUN pip install uv
-
-# Copy project files
-COPY pyproject.toml uv.lock ./
-
-# Copy source code
+# Copy source code and install the project
 COPY src/ ./src/
-COPY README.md ./README.md
+RUN uv sync --locked --no-dev --no-editable
 
-# Create and activate virtual environment, then install dependencies
-RUN uv venv /app/.venv \
-    && . /app/.venv/bin/activate \
-    && uv pip install --system "." \
-    && uv pip install --system "psycopg2-binary"
+ENV PATH="/app/.venv/bin:$PATH"
 
 # Expose the port that the app will run on
 EXPOSE 8080
