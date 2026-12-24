@@ -27,7 +27,7 @@ Anomaly Reaper is a specialized tool for detecting unusual patterns and anomalie
 
 ### Prerequisites
 
-- Python 3.10 or later
+- Python 3.13 (3.12 also works); uv installs it if it is missing
 - [uv](https://github.com/astral-sh/uv) package manager
 
 ### Installation
@@ -35,15 +35,20 @@ Anomaly Reaper is a specialized tool for detecting unusual patterns and anomalie
 1. Install dependencies with UV:
    ```bash
    # Install all dependencies including dev and test groups
-   uv --group dev --group test sync
+   uv sync --all-groups
    ```
 
 2. Run the application:
    ```bash
-   anomaly-reaper run
+   uv run anomaly-reaper-api
    ```
 
 The API will be available at http://localhost:8000.
+
+3. Run the tests:
+   ```bash
+   uv run pytest
+   ```
 
 ### Authentication & Credentials
 
